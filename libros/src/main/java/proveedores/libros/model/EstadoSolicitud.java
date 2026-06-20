@@ -6,5 +6,4 @@ public enum EstadoSolicitud {
     recibida,
     rechazada,
     aceptada
-
 }

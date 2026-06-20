@@ -1,9 +1,7 @@
 package proveedores.libros.model;
 
 import java.sql.Date;
-
 import com.fasterxml.jackson.annotation.JsonBackReference;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -17,6 +15,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
@@ -24,9 +23,8 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "solicitud proveedor")
+@Table(name = "solicitud_proveedor")
 public class Solicitud {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -50,5 +48,7 @@ public class Solicitud {
     @JoinColumn(name = "id_proveedor", nullable = false)
     @JsonBackReference
     @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private Proveedor proveedor;
 }
+
