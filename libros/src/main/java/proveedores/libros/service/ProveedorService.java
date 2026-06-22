@@ -14,39 +14,40 @@ import proveedores.libros.repository.ProveedorRepository;
 @Service
 @Transactional
 public class ProveedorService {
-    @Autowired
-    private ProveedorRepository proveedorRepository;
+	@Autowired
+	private ProveedorRepository proveedorRepository;
 
-    public Proveedor crear(Proveedor proveedor) {
-    return proveedorRepository.save(proveedor);
-}
+	public Proveedor crear(Proveedor proveedor) {
+		proveedor.setFechaRegistro(new Date());
+		return proveedorRepository.save(proveedor);
+	}
 
-    public Proveedor buscarPorId(Long id) {
-        return proveedorRepository.findById(id).orElse(null);
-    }
-    
-    public List<Proveedor> listar() {
-        return proveedorRepository.findAll();
-    }
+	public Proveedor buscarPorId(Long id) {
+		return proveedorRepository.findById(id).orElse(null);
+	}
 
-    public Proveedor modificar(Long id, Proveedor proveedor) {
-        Proveedor existente = proveedorRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("No existe el proveedor"));
+	public List<Proveedor> listar() {
+		return proveedorRepository.findAll();
+	}
 
-        existente.setNombre(proveedor.getNombre());
-        existente.setRut(proveedor.getRut());
-        existente.setDireccion(proveedor.getDireccion());
-        existente.setTelefono(proveedor.getTelefono());
-        existente.setEmail(proveedor.getEmail());
-        existente.setFechaRegistro(proveedor.getFechaRegistro());
-        existente.setActivo(proveedor.getActivo());
+	public Proveedor modificar(Long id, Proveedor proveedor) {
+		Proveedor existente = proveedorRepository.findById(id)
+				.orElseThrow(() -> new RuntimeException("No existe el proveedor"));
 
-        return proveedorRepository.save(existente);
-    } 
-    
-    public void eliminar(Long id) {
-        proveedorRepository.deleteById(id);
-       
-    }
-    
+		existente.setNombre(proveedor.getNombre());
+		existente.setRut(proveedor.getRut());
+		existente.setDireccion(proveedor.getDireccion());
+		existente.setTelefono(proveedor.getTelefono());
+		existente.setEmail(proveedor.getEmail());
+		existente.setFechaRegistro(proveedor.getFechaRegistro());
+		existente.setActivo(proveedor.getActivo());
+
+		return proveedorRepository.save(existente);
+	}
+
+	public void eliminar(Long id) {
+		proveedorRepository.deleteById(id);
+
+	}
+
 }
