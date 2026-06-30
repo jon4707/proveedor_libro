@@ -2,52 +2,84 @@ package proveedores.libros.service;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
+import proveedores.libros.dto.ProveedorDTO;
+import proveedores.libros.dto.SolicitudDTO;
 import proveedores.libros.model.Proveedor;
+import proveedores.libros.model.Solicitud;
 import proveedores.libros.repository.ProveedorRepository;
 
 @Service
 @Transactional
 public class ProveedorService {
-	@Autowired
-	private ProveedorRepository proveedorRepository;
+    @Autowired
+    private ProveedorRepository proveedorRepository;
 
-	public Proveedor crear(Proveedor proveedor) {
-		proveedor.setFechaRegistro(new Date());
-		return proveedorRepository.save(proveedor);
-	}
+    private SolicitudDTO toSolicitudDTO(Solicitud s) {
+        return new SolicitudDTO(
+            s.getId(), s.getIdSucursal(), s.getFechaSolicitud(),
+            s.getEstadoSolicitud(), s.getObservaciones(),
+            s.getCantidadSolicitada(), s.getProveedor().getId()
+        );
+    }
 
-	public Proveedor buscarPorId(Long id) {
-		return proveedorRepository.findById(id).orElse(null);
-	}
+    private ProveedorDTO toDTO(Proveedor p) {
+        List<SolicitudDTO> solicitudes = p.getSolicitudes() != null ?
+                p.getSolicitudes().stream().map(this::toSolicitudDTO).collect(Collectors.toList()) :
+                null;
+        return new ProveedorDTO(
+            p.getId(), p.getNombre(), p.getRut(), p.getDireccion(),
+            p.getTelefono(), p.getEmail(), p.getFechaRegistro(),
+            p.getActivo(), solicitudes
+        );
+    }
 
-	public List<Proveedor> listar() {
-		return proveedorRepository.findAll();
-	}
+    private Proveedor toEntity(ProveedorDTO dto) {
+        Proveedor p = new Proveedor();
+        p.setNombre(dto.getNombre());
+        p.setRut(dto.getRut());
+        p.setDireccion(dto.getDireccion());
+        p.setTelefono(dto.getTelefono());
+        p.setEmail(dto.getEmail());
+        p.setFechaRegistro(dto.getFechaRegistro());
+        p.setActivo(dto.getActivo());
+        return p;
+    }
 
-	public Proveedor modificar(Long id, Proveedor proveedor) {
-		Proveedor existente = proveedorRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("No existe el proveedor"));
+    public ProveedorDTO crear(ProveedorDTO dto) {
+        Proveedor proveedor = toEntity(dto);
+        proveedor.setFechaRegistro(new Date());
+        proveedor.setActivo(true);
+        return toDTO(proveedorRepository.save(proveedor));
+    }
 
-		existente.setNombre(proveedor.getNombre());
-		existente.setRut(proveedor.getRut());
-		existente.setDireccion(proveedor.getDireccion());
-		existente.setTelefono(proveedor.getTelefono());
-		existente.setEmail(proveedor.getEmail());
-		existente.setFechaRegistro(proveedor.getFechaRegistro());
-		existente.setActivo(proveedor.getActivo());
+    public ProveedorDTO buscarPorId(Long id) {
+        return proveedorRepository.findById(id).map(this::toDTO).orElse(null);
+    }
 
-		return proveedorRepository.save(existente);
-	}
+    public List<ProveedorDTO> listar() {
+        return proveedorRepository.findAll().stream()
+                .map(this::toDTO).collect(Collectors.toList());
+    }
 
-	public void eliminar(Long id) {
-		proveedorRepository.deleteById(id);
+    public ProveedorDTO modificar(Long id, ProveedorDTO dto) {
+        Proveedor existente = proveedorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("No existe el proveedor"));
+        existente.setNombre(dto.getNombre());
+        existente.setRut(dto.getRut());
+        existente.setDireccion(dto.getDireccion());
+        existente.setTelefono(dto.getTelefono());
+        existente.setEmail(dto.getEmail());
+        existente.setActivo(dto.getActivo());
+        return toDTO(proveedorRepository.save(existente));
+    }
 
-	}
-
+    public void eliminar(Long id) {
+        proveedorRepository.deleteById(id);
+    }
 }
