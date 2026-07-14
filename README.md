@@ -1,56 +1,68 @@
-# Proveedores
+# Proveedores — Gestion de Proveedores y Solicitudes
 
-Gestion de proveedores de libros y solicitudes asociadas.
+## Que es
 
-## Puerto
+Administra la red de proveedores de libros de la libreria y las solicitudes de compra que las sucursales les hacen. Piensa en este servicio como el departamento de compras: sabe con quien compramos, y que les hemos pedido.
 
-**8098** | DB: `proveedor`
+## Los proveedores
 
-**Nota:** El codigo fuente esta en `proveedor_libro/libros/`.
+Cada proveedor es un distribuidor o importador de libros. Registra su identificacion legal (RUT chileno), datos de contacto, y si esta activo o no. Los proveedores de ejemplo son "Distribuidora Cultural SPA" e "Importadora de Libros Ltda".
 
-## Endpoints
+Al eliminar un proveedor, **se eliminan tambien todas sus solicitudes** (cascade).
 
-### Proveedores (`/api/v1/proveedor`)
+## Las solicitudes
 
-| Metodo | Ruta | Descripcion |
-|--------|------|-------------|
-| POST | `/api/v1/proveedor` | Crear proveedor |
-| GET | `/api/v1/proveedor` | Listar todos |
-| GET | `/api/v1/proveedor/{id}` | Obtener por ID |
-| PUT | `/api/v1/proveedor/{id}` | Actualizar proveedor |
-| DELETE | `/api/v1/proveedor/{id}` | Eliminar proveedor |
+Una solicitud es un pedido de libros que una sucursal hace a un proveedor. Registra que sucursal pide, cuantos libros, y en que estado esta el pedido.
 
-### Solicitudes (`/api/v1/solicitudes`)
+### Ciclo de vida de una solicitud
 
-| Metodo | Ruta | Descripcion |
-|--------|------|-------------|
-| POST | `/api/v1/solicitudes` | Crear solicitud |
-| GET | `/api/v1/solicitudes` | Listar todas |
-| GET | `/api/v1/solicitudes/proveedor/{idProveedor}` | Solicitudes de un proveedor |
-| GET | `/api/v1/solicitudes/{id}` | Obtener por ID |
-| PUT | `/api/v1/solicitudes/{id}` | Actualizar solicitud |
-| PATCH | `/api/v1/solicitudes/{id}/estado` | Cambiar estado de solicitud |
-| DELETE | `/api/v1/solicitudes/{id}` | Eliminar solicitud |
-
-## Crear proveedor
-
-```json
-POST /api/v1/proveedor
-{
-  "nombre": "Distribuidora Cultural SPA",
-  "rut": "76.123.456-7",
-  "direccion": "Av. Providencia 789",
-  "telefono": "+56222223333",
-  "email": "ventas@cultural.cl",
-  "fechaRegistro": "2025-06-01",
-  "activo": true,
-  "solicitudes": []
-}
+```
+pendiente --> enviada --> recibida
+                      \-> aceptada
+                      \-> rechazada
 ```
 
-## Ejecucion
+| Estado | Que significa |
+|--------|--------------|
+| `pendiente` | La sucursal hizo el pedido, el proveedor aun no lo despacha. |
+| `enviada` | El proveedor despacho los libros. |
+| `recibida` | La sucursal confirmo que le llego todo. |
+| `aceptada` | El pedido fue aceptado/despues de revision. |
+| `rechazada` | El pedido fue rechazado. |
+
+### Nota importante
+
+Las transiciones de estado no estan validadas en codigo — se puede cambiar de cualquier estado a cualquier otro. Esto es un area de mejora pendiente.
+
+## Como se integra
+
+**Sucursal** (:8086) tiene un sistema de "solicitudes de reposicion" que esta disenado para conectarse con este servicio. Cuando una sucursal se queda sin stock, genera una solicitud que deberia llegar aqui. Esta integracion aun no esta conectada en codigo.
+
+**Envios** (:8084) podria crear envios tipo `envio_proveedor` cuando un proveedor confirma el despacho de una solicitud.
+
+## Ejecutar
 
 ```cmd
 cd proveedor_libro\libros
 .\mvnw.cmd spring-boot:run
 ```
+
+Puerto: **8098** | DB: `proveedor`
+
+## Endpoints
+
+**Proveedores** (`/api/v1/proveedor`):
+- `POST /` — Crear proveedor
+- `GET /` — Listar todos
+- `GET /{id}` — Ver por ID
+- `PUT /{id}` — Actualizar proveedor
+- `DELETE /{id}` — Eliminar proveedor (elimina sus solicitudes)
+
+**Solicitudes** (`/api/v1/solicitudes`):
+- `POST /` — Crear solicitud
+- `GET /` — Listar todas
+- `GET /proveedor/{id}` — Solicitudes de un proveedor
+- `GET /{id}` — Ver por ID
+- `PUT /{id}` — Actualizar solicitud
+- `PATCH /{id}/estado?estado=` — Cambiar estado
+- `DELETE /{id}` — Eliminar solicitud
